@@ -1309,18 +1309,23 @@ class MonitorRequestHandler(BaseHTTPRequestHandler):
 # =============================================================================
 def print_startup_banner():
     """Başlangıçta konsola erişim bilgilerini yazdırır."""
-    local_ip = get_local_ip()
-    tailscale_ip = get_tailscale_ip()
+    host = CONFIG["HOST"]
     port = CONFIG["PORT"]
 
     print("=" * 60)
     print(" 🍓 Raspberry Pi Monitor başlatıldı")
     print("=" * 60)
-    print(f" Yerel erişim     : http://{local_ip}:{port}")
-    if tailscale_ip:
-        print(f" Tailscale erişim : http://{tailscale_ip}:{port}")
+    if host in ("127.0.0.1", "localhost"):
+        print(f" Yerel erişim     : http://{host}:{port}")
+        print(" Uzak erişim     : doğrudan ağ erişimi kapalı")
     else:
-        print(" Tailscale        : kurulu değil / bulunamadı")
+        local_ip = get_local_ip()
+        tailscale_ip = get_tailscale_ip()
+        print(f" Yerel erişim     : http://{local_ip}:{port}")
+        if tailscale_ip:
+            print(f" Tailscale erişim : http://{tailscale_ip}:{port}")
+        else:
+            print(" Tailscale        : kurulu değil / bulunamadı")
     print(f" Docker           : {'mevcut' if is_docker_available() else 'bulunamadı'}")
     print(f" Telegram Bot     : {'aktif' if CONFIG['TELEGRAM_BOT_TOKEN'] else 'devre dışı (token boş)'}")
     print("=" * 60)
